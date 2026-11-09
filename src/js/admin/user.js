@@ -232,8 +232,6 @@ export async function renderUser(container){
     });
 
   function displayUserList(userContent){
-    console.log(userContent);
-
     const divSecondRow = document.createElement("div");
     classes = ["flex-16", "p-3", "flex", "flex-col", "gap-[.5rem]", "min-h-0", "h-full"];
     divSecondRow.classList.add(...classes);
