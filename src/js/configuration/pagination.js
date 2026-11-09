@@ -1,4 +1,5 @@
 export const PAGINATION_CONFIG = {
+  DEFAULT_PAGE_NO: 0,
   DEFUALT_PAGE_SIZE: 2,
   DEFAULT_SORT_BY_FIELD: "id"
 }; 
