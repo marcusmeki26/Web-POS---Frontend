@@ -24,7 +24,6 @@ export async function renderInventory(container){
     });
 
   function displayInventory(inventorySummary){
-    console.log(inventorySummary);
     const sectionAppRef = document.getElementById("app");
     if(sectionAppRef.children.length === 1){
       sectionAppRef.removeChild(sectionAppRef.children[0]);
@@ -99,6 +98,7 @@ export async function renderInventory(container){
       tableInventorySummary.appendChild(tBody);
       divIntenvorySummary.appendChild(tableInventorySummary);
 
+      // Pagination
       const currentPageNo = inventorySummary.pageNumber;
       const totalPages = inventorySummary.totalPages;
 
