@@ -1,3 +1,4 @@
+import { renderSummary } from './admin/transaction/summary.js';
 import { updateTime } from './pos/datefunction.js';
 import { authService, getRole } from './services/authservice.js';
 import { removeParams } from './utilities.js';
@@ -150,6 +151,18 @@ async function navigate(page){
       .catch((err) => {
         console.error("Failed to load module:", err);
       });
+    }else if(page === "summary"){
+      import('./admin/transaction/summary.js')
+        .then(({ renderSummary }) => {
+          removeParams();
+          const liSummaryRef = document.getElementById("summary");
+          liSummaryRef.classList.add("active");
+
+          renderSummary(app);
+        })
+        .catch(err => {
+          console.error("Failed to load module: ", err);
+        })
     }else if(page === "user"){
       import('./admin/user.js')
       .then(({ renderUser }) => {
@@ -256,29 +269,32 @@ function populateNavItem(){
         <path d="M6 18H11M6 15H9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#3A6EA5"/>
       </svg>`,
       `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18.9999 10.5V9.99995C18.9999 6.22876 18.9999 4.34311 17.8283 3.17154C16.6568 2 14.7712 2 11 2C7.22883 2 5.3432 2.00006 4.17163 3.17159C3.00009 4.34315 3.00007 6.22872 3.00004 9.99988L3 14.5C2.99997 17.7874 2.99996 19.4312 3.90788 20.5375C4.07412 20.7401 4.25986 20.9258 4.46242 21.0921C5.56877 22 7.21249 22 10.4999 22" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#3A6EA5"/>
+        <path d="M7 7H15M7 11H11" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#3A6EA5"/>
+        <path d="M18 18.5L16.5 17.95V15.5M12 17.5C12 19.9853 14.0147 22 16.5 22C18.9853 22 21 19.9853 21 17.5C21 15.0147 18.9853 13 16.5 13C14.0147 13 12 15.0147 12 17.5Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#3A6EA5"/>
+      </svg>`,
+      `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M13.1977 8H10.8023C7.35836 8 5.03641 11.5806 6.39304 14.7994C6.58202 15.2477 7.0156 15.5385 7.49535 15.5385H8.33892C8.62326 15.5385 8.87111 15.7352 8.94007 16.0157L10.0261 20.4328C10.2525 21.3539 11.0663 22 12 22C12.9337 22 13.7475 21.3539 13.9739 20.4328L15.0599 16.0157C15.1289 15.7352 15.3767 15.5385 15.6611 15.5385H16.5047C16.9844 15.5385 17.418 15.2477 17.607 14.7994C18.9636 11.5806 16.6416 8 13.1977 8Z" stroke="#3A6EA5" stroke-width="1.5"/>
         <circle cx="12" cy="5" r="3" stroke="#3A6EA5" stroke-width="1.5"/>
       </svg>`,
       `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M8 16L16.7201 15.2733C19.4486 15.046 20.0611 14.45 20.3635 11.7289L21 6" stroke-width="1.5" stroke-linecap="round" stroke="#3A6EA5"/>
-        <path d="M6 6H22" stroke-width="1.5" stroke-linecap="round" stroke="#3A6EA5"/>
-        <circle cx="6" cy="20" r="2" stroke="#3A6EA5" stroke-width="1.5"/>
-        <circle cx="17" cy="20" r="2" stroke="#3A6EA5" stroke-width="1.5"/>
-        <path d="M8 20L15 20" stroke-width="1.5" stroke-linecap="round" stroke="#3A6EA5"/>
-        <path d="M2 2H2.966C3.91068 2 4.73414 2.62459 4.96326 3.51493L7.93852 15.0765C8.08887 15.6608 7.9602 16.2797 7.58824 16.7616L6.63213 18" stroke-width="1.5" stroke-linecap="round" stroke="#3A6EA5"/>
+        <path d="M3 11V14.9937C3 17.8256 3 19.2415 3.87868 20.1212C4.75736 21.001 6.17157 21.001 9 21.001H11" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#3A6EA5"/>
+        <path d="M17.5 15.3333L17.5 14M17.5 15.3333C16.5613 15.3333 15.7377 15.8338 15.2737 16.5865M17.5 15.3333C18.4387 15.3333 19.2623 15.8338 19.7263 16.5865M17.5 22L17.5 20.6667M17.5 20.6667C16.5613 20.6667 15.7377 20.1662 15.2737 19.4135M17.5 20.6667C18.4387 20.6667 19.2623 20.1662 19.7263 19.4135M14 20.2222L15.2737 19.4135M21 15.7778L19.7263 16.5865M14 15.7778L15.2737 16.5865M21 20.2222L19.7263 19.4135M15.2737 19.4135C15.0211 19.0037 14.875 18.5192 14.875 18C14.875 17.4808 15.0211 16.9963 15.2737 16.5865M19.7263 16.5865C19.9789 16.9963 20.125 17.4808 20.125 18C20.125 18.5192 19.9789 19.0037 19.7263 19.4135" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#3A6EA5"/>
+        <path d="M6.1469 2.03178L17.7928 2.00269C18.2006 1.97589 19.0218 2.14491 19.5942 2.70195C19.9859 3.08311 20.0394 3.6821 20.1003 4.23953C20.2055 5.20155 20.5256 6.12977 21.2938 7.11505C22.4077 8.54376 22.0067 9.84365 21.3818 10.4292C20.757 11.0147 19.5115 11.9282 18.0633 11.3305C16.6652 10.7536 16.1921 9.91392 16.0361 8.47499C15.7688 9.63286 14.6356 10.9481 13.3129 11.3155C11.9926 11.6822 9.02958 11.6822 7.98772 8.47499C7.98772 9.75141 6.9659 11.5676 4.86569 11.5198C4.20448 11.4592 2.93635 11.0989 2.43778 10.1765C1.83705 9.06512 1.757 8.58821 2.82231 6.98285C3.88762 5.37749 3.96307 4.52334 3.96307 3.93744C3.96307 3.28234 4.40873 1.94224 6.1469 2.03178Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#3A6EA5"/>
       </svg>`
     ];
-    const navItems = ["Dashboard", "Report", "Menu", "Inventory", "User", "Terminal"];
+    const navItems = ["Dashboard", "Report", "Menu", "Inventory", "Transaction History", "User", "Store Setup"];
     // Makes the navigation item collapsible. Adds an arrow beside the text
     // 0 = No
     // 1 = Yes
-    const navItemCollapsible = [0, 0, 1, 0, 0, 0];
+    const navItemCollapsible = [0, 0, 1, 0, 1, 0, 0];
     // If the navItemCollapsible is 0 leave it as empty array. Else fill values
     const navItemCollapsibleContent = [
       [],
       [],
       ["Food", "Category", "Variant"],
       [],
+      ["Summary", "Sales Line", "Payment"],
       [],
       []
     ];
