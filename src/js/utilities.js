@@ -7,6 +7,13 @@ export async function processCreds(creds){
   return response;
 }
 
+export function getPhAmountFormat(){
+  return new Intl.NumberFormat("en-PH", {
+    style: "currency",
+    currency: "PHP"
+  });
+}
+
 // BUTTONS
 export function createOkButton(text){
   let createOkBtn = document.createElement("button");
@@ -64,6 +71,12 @@ export function createInputTextNew(inputId, inputName, value){
     input.value = value;
     input.defaultValue = value;
   } 
+  
+  input.addEventListener("keydown", function(e){
+    if(e.key === "Enter")
+      e.preventDefault();
+  });
+  
   return input;
 }
 
