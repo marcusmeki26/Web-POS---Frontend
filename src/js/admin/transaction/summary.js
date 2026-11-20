@@ -1,5 +1,5 @@
 import { PAGINATION_CONFIG } from "../../configuration/pagination";
-import { transactionService } from "../../services/transactionservice";
+import { transactionSummaryService } from "../../services/transactionservice";
 import { createCancelBtn, createDefaultBtn, createInputTextNew, createOkButton, createSelect, getPhAmountFormat } from "../../utilities";
 
 export async function renderSummary(container){
@@ -14,7 +14,7 @@ export async function renderSummary(container){
 
   let classes = [];
 
-  await transactionService.getTransactionSummary(
+  await transactionSummaryService.getTransactionSummary(
     (page == null) ? PAGINATION_CONFIG.DEFAULT_PAGE_NO : page,
     (size == null) ? PAGINATION_CONFIG.DEFUALT_PAGE_SIZE : size, 
     (sortBy == null) ? PAGINATION_CONFIG.DEFAULT_SORT_BY_FIELD : sortBy
@@ -50,7 +50,7 @@ export async function renderSummary(container){
     btnFilter.type = "button";
     btnFilter.addEventListener("click", async () => {
       let tableFields = [];
-      await transactionService.getTransactionSummaryFields()
+      await transactionSummaryService.getTransactionSummaryFields()
         .then(response => {
           if(response.status === 200){
             tableFields = response.data;
@@ -114,7 +114,7 @@ export async function renderSummary(container){
       searchBtn.addEventListener("click", async () => {
         const formFilterChildren = formFilter.children;
 
-        let filterRequest = {};
+        let filters = [];
         const url = new URL(window.location.href);
         Array.from(formFilterChildren).forEach(child => {
           const selectRef = child.children[0];
@@ -123,17 +123,35 @@ export async function renderSummary(container){
           const selectValue = selectRef.value.replace(" ", "");
           const inputValue = inputRef.value.replaceAll(" ", "");
 
+          const firstValueIndex = inputValue.search(/[0-9a-zA-Z]/);
+
           if(inputValue != ""){
-            const jsonKey = selectValue[0].toLowerCase() + selectValue.slice(1, selectValue.length);
+            let filterRequest = {};
+
+            const fieldName = selectValue[0].toLowerCase() + selectValue.slice(1, selectValue.length);
+            let operator, value;
+            if(firstValueIndex == 0){
+              operator = '=';
+              value = inputValue.slice(0, inputValue.length);
+            }else{
+              operator = inputValue.slice(0, firstValueIndex);
+              value = inputValue.slice(firstValueIndex, inputValue.length);
+            }
             
-            filterRequest[jsonKey] = inputValue;
-            url.searchParams.set(jsonKey, inputValue);
+            filterRequest["field"] = fieldName;
+            filterRequest["operator"] = operator;
+            filterRequest["value"] = value;
+
+            filters.push(filterRequest);
+            
+            // filterRequest[jsonKey] = inputValue;
+            url.searchParams.set(fieldName, inputValue);
           }
         });
 
         window.history.pushState({}, "", url);
 
-        await transactionService.getTransactionSummaryWithFilters(url, page, size, sortBy)
+        await transactionSummaryService.getTransactionSummaryWithFilters(page, size, sortBy, filters)
           .then(response => {
             if(response.status === 200){
               displayTransactionSummary(response.data);
@@ -308,7 +326,7 @@ export async function renderSummary(container){
         url.searchParams.set("sort", (sortBy == null) ? PAGINATION_CONFIG.DEFAULT_SORT_BY_FIELD : sortBy);
         window.history.pushState({}, "", url);
 
-        await transactionService.getTransactionSummary(
+        await transactionSummaryService.getTransactionSummary(
           currentPageNo - 1, 
           size, 
           (sortBy == null) ? PAGINATION_CONFIG.DEFAULT_SORT_BY_FIELD : sortBy
@@ -319,7 +337,7 @@ export async function renderSummary(container){
             }
           })
           .catch(error => {
-            console.error("There was a problem during fetching of inventory summary: " + error);
+            console.error("There was a problem during fetching of transaction summary: " + error);
           });
       });
       divPaginationElement.appendChild(btnLessThan);
@@ -345,7 +363,7 @@ export async function renderSummary(container){
           url.searchParams.set("sort", (sortBy == null) ? PAGINATION_CONFIG.DEFAULT_SORT_BY_FIELD : sortBy);
           window.history.pushState({}, "", url);
 
-          await transactionService.getTransactionSummary(
+          await transactionSummaryService.getTransactionSummary(
             i-1,
             size,
             (sortBy == null) ? PAGINATION_CONFIG.DEFAULT_SORT_BY_FIELD : sortBy
@@ -356,7 +374,7 @@ export async function renderSummary(container){
               }
             })
             .catch(error => {
-              console.error("There was a problem fetching inventory summary: " + error);
+              console.error("There was a problem fetching transaction summary: " + error);
             });
         });
       }
@@ -382,7 +400,7 @@ export async function renderSummary(container){
           url.searchParams.set("sort", (sortBy == null) ? PAGINATION_CONFIG.DEFAULT_SORT_BY_FIELD : sortBy);
           window.history.pushState({}, "", url);
   
-          await transactionService.getTransactionSummary(
+          await transactionSummaryService.getTransactionSummary(
             currentPageNo + 1, 
             size, 
             (sortBy == null) ? PAGINATION_CONFIG.DEFAULT_SORT_BY_FIELD : sortBy
@@ -393,7 +411,7 @@ export async function renderSummary(container){
               }
             })
             .catch(error => {
-              console.error("There was a problem during fetching of inventory summary: " + error);
+              console.error("There was a problem during fetching of transaction summary: " + error);
             });
         });
         divPaginationElement.appendChild(btnGreaterThan);
