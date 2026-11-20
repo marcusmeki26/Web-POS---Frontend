@@ -1,4 +1,3 @@
-import { renderSummary } from './admin/transaction/summary.js';
 import { updateTime } from './pos/datefunction.js';
 import { authService, getRole } from './services/authservice.js';
 import { removeParams } from './utilities.js';
@@ -151,7 +150,7 @@ async function navigate(page){
       .catch((err) => {
         console.error("Failed to load module:", err);
       });
-    }else if(page === "summary"){
+    }else if(page === "summary" || page === "transaction-line"){
       import('./admin/transaction/summary.js')
         .then(({ renderSummary }) => {
           removeParams();
@@ -163,6 +162,30 @@ async function navigate(page){
         .catch(err => {
           console.error("Failed to load module: ", err);
         })
+    }else if(page === "sales-line" || page === "transcation-line"){
+      import('./admin/transaction/line.js')
+        .then(({ renderLine }) => {
+          removeParams();
+          const liLineRef = document.getElementById("sales-line");
+          liLineRef.classList.add("active");
+
+          renderLine(app);
+        })
+        .catch(err => {
+          console.error("Failed to load module: ", err);
+        });
+    }else if(page === "payment" || page === "transaction-payment"){
+      import('./admin/transaction/payment.js')
+        .then(({ renderPayment }) => {
+          removeParams();
+          const liPaymentRef = document.getElementById("payment");
+          liPaymentRef.classList.add("active");
+
+          renderPayment(app);
+        })
+        .catch(err => {
+          console.error("Failed to load module: ", err);
+        });
     }else if(page === "user"){
       import('./admin/user.js')
       .then(({ renderUser }) => {
