@@ -1,10 +1,10 @@
 import { categoryService } from "../services/categoryservice";
 import { foodService } from '../services/foodservice';
 import { orderService } from "../services/orderservice";
-import { taxService } from "../services/taxservice";
 import { tableListService } from "../services/tablelistservice";
 import { orderTypeService } from "../services/ordertypeservice";
 import { PAGINATION_CONFIG } from "../configuration/pagination";
+import { storeInformationService } from "../services/storeinformationservice";
 
 // No take-out functionality :REMOVE-COMMENT
 
@@ -17,11 +17,22 @@ async function renderMenuList(container){
   sessionStorage.setItem("active-tab", "menu-list");
 
   // Set tax percentage on local storage
-  const taxPercentage = await taxService.getActiveTax();
-  if(taxPercentage){
-    localStorage.setItem("tax-percent", taxPercentage.taxPercentage);
-    localStorage.setItem("tax-description", taxPercentage.taxDescription);
-  }
+  await storeInformationService.getTaxPercent()
+    .then(response => {
+      if(response.status == 200){
+        const taxPercent = response.data.taxPercent;
+        localStorage.setItem("tax-percent", taxPercent);
+        if(taxPercent == 0)
+          localStorage.setItem("tax-description", "(No tax is set)");
+        else
+          localStorage.setItem("tax-description", taxPercent + "% tax");
+      }else{
+        console.error("Unhanled status code: ", response.status);
+      }
+    })
+    .catch(error => {
+      console.error("There was a problem fetching tax detail: ", error);
+    })
 
   let classes;
   let totalCatCnt = 0;
@@ -157,7 +168,6 @@ async function renderMenuList(container){
     const menuList = menuContent.content;
 
     if(menuList.length !== 0){
-      console.log(menuList);
       const divSecondRow = document.createElement("div");
       classes = ["flex-16", "p-3", "flex", "gap-[.5rem]", "min-h-0"];
       divSecondRow.classList.add(...classes);
