@@ -1,5 +1,6 @@
 import { updateTime } from './pos/datefunction.js';
 import { authService, getRole } from './services/authservice.js';
+import { storeInformationService } from './services/storeinformationservice.js';
 import { removeParams } from './utilities.js';
 
 // We can make use of sweetalert2 :REMOVE-COMMENT
@@ -34,6 +35,24 @@ userCollapsibleInfo.addEventListener("click", () => {
 //
 
 async function navigate(page){
+  await storeInformationService.getCompanyInformation()
+    .then(response => {
+      if(response.status == 200){
+        const spanCompanyNameRef = document.getElementById("company-name");
+        spanCompanyNameRef.textContent = response.data.companyName;
+      }else{
+        const spanCompanyNameRef = document.getElementById("company-name");
+        spanCompanyNameRef.textContent = "Default Name";
+        console.error("Unhandled status code: ", response.status);
+      }
+    })
+    .catch(error => {
+      console.error("There was a problem fetching company information: ", error);
+    });
+
+  const spanUsernameRef = document.getElementById("user-username");
+  spanUsernameRef.textContent = localStorage.getItem("user-username");
+
   const app = document.getElementById("app");
   if(app)
     app.innerHTML = "";
@@ -198,6 +217,18 @@ async function navigate(page){
       .catch((err) => {
         console.error("Failed to load module:", err);
       });
+    }else if(page === "store-setup"){
+      import('./admin/storesetup.js')
+        .then(({ renderStoreSetup }) => {
+          removeParams();
+          const liStoreSetupRef = document.getElementById("store-setup");
+          liStoreSetupRef.classList.add("active");
+
+          renderStoreSetup(app);
+        })
+        .catch(err => {
+          console.error("Failed to load module: ", err);
+        });
     }
   }
 }
