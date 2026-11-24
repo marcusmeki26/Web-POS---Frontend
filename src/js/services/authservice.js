@@ -8,6 +8,8 @@ export const authService = {
     const response = await api.post(loginApi, creds);
     setAccessToken(response.data.accessToken);
     localStorage.setItem("refresh_token", response.data.refreshToken);
+    localStorage.setItem("user-id", response.data.user.id);
+    localStorage.setItem("user-username", response.data.user.username);
     return response;
   },
   refresh: async() => {
