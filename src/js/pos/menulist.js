@@ -484,7 +484,7 @@ async function renderMenuList(container){
 
                     // Add updating of record using PATCH
                     const patchRequest = {
-                      quantity: qtyCtr
+                      quantity: 1
                     };
                     
                     const response = await orderService.patchOrder(order[index].id, patchRequest);
@@ -715,7 +715,7 @@ async function renderMenuList(container){
 
             // Add updating of record using PATCH
             const patchRequest = {
-              quantity: qtyCtr
+              quantity: 1
             };
             
             const response = await orderService.patchOrder(order[index].id, patchRequest);
