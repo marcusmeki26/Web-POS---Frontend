@@ -48,7 +48,7 @@ export async function renderFood(container){
   }
 
   const section = document.createElement("section");
-  classes = ["flex", "flex-col", "h-full", "min-h-0", "max-h-max"];
+  classes = ["flex", "flex-col", "h-full"];
   section.classList.add(...classes);
   section.id = "food-container";
 
@@ -564,7 +564,7 @@ export async function renderFood(container){
 
     if(menuList.length !== 0){
       const divSecondRow = document.createElement("div");
-      classes = ["flex-16", "p-3", "flex", "flex-col", "gap-[.5rem]", "min-h-0", "h-full"];
+      classes = ["flex-16", "p-3", "flex", "flex-col", "gap-[.5rem]", "h-full"];
       divSecondRow.classList.add(...classes);
 
       // First Column
@@ -1159,8 +1159,6 @@ export async function renderFood(container){
               foodPatchRequest["variants"] = variantSizes;
             
             if(isValid){
-              console.log(foodPatchRequest);
-
               const urlChecker = new URL(window.location.href);
               const searchFoodIdValue = urlChecker.searchParams.get("foodId");
               if(foodPatchRequest.constructor === Object && Object.keys(foodPatchRequest).length > 0 && (searchFoodIdValue != null || searchFoodIdValue != "")){
@@ -1466,6 +1464,7 @@ export async function renderFood(container){
       
       divPagination.appendChild(divPaginationElement);
       divSecondRow.appendChild(divPagination);
+      section.appendChild(divSecondRow);
       container.appendChild(section);
     }
   }
