@@ -14,6 +14,7 @@ export function getPhAmountFormat(){
   });
 }
 
+
 // BUTTONS
 export function createOkButton(text){
   let createOkBtn = document.createElement("button");
@@ -30,7 +31,7 @@ export function createOkButton(text){
 
 export function createCancelBtn(text){
   let createCancelBtn = document.createElement("button");
-
+  
   if(text == null || text == "")
     createCancelBtn.textContent = "Cancel";
   else
@@ -56,7 +57,7 @@ export function createInputText(){
   let createInputText = document.createElement("input");
   createInputText.classList.add(...INPUT_STYLE);
   createInputText.type = "text";
-
+  
   return createInputText;
 }
 
@@ -97,7 +98,7 @@ export function createLabelNew(lblTitle, lblFor){
   lbl.classList.add(...classes);
   lbl.textContent = lblTitle;
   lbl.setAttribute("for", lblFor);
-
+  
   return lbl;
 }
 
@@ -116,7 +117,7 @@ export function createDefaultBtn(text){
   defaultBtn.textContent = text;
   const classes = ["w-full", "bg-primaryColor", "text-primaryBg", "font-bold", "rounded-md", "py-[.2rem]", "cursor-pointer", "hover:bg-secondaryBg", "hover:text-primaryColor"];
   defaultBtn.classList.add(...classes);
-
+  
   return defaultBtn;
 }
 
@@ -131,8 +132,24 @@ export function createLabel(text){
   return createLabel;
 }
 
+export function createDefaultH4(text){
+  const createDefaultH4 = document.createElement("h4");
+  const classes = ["text-primaryColor", "font-bold"];
+  createDefaultH4.classList.add(...classes);
+
+  createDefaultH4.textContent = text;
+
+  return createDefaultH4;
+}
+
 export function removeParams(){
   const url = new URL(window.location.href);
   const newUrl = url.origin + "/landingpage";
   window.history.replaceState({}, "", newUrl);
 }  
+
+export function clearLocalStorageManagerInfo(){
+  localStorage.removeItem("manager-name");
+  localStorage.removeItem("manager-userId");
+  localStorage.removeItem("manager-accessToken");
+}
