@@ -10,6 +10,9 @@ const api = axios.create({
 
 // Middleware: Automatically grabs JWT from storage and attaches it to headers
 api.interceptors.request.use((config) => {
+  if(config.skipAuth)
+    return config;
+
   const token = getAccessToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
