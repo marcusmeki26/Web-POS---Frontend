@@ -1,6 +1,7 @@
 import { tableListService } from "../services/tablelistservice";
 import { orderService } from "../services/orderservice";
 import { createOkButton, createCancelBtn, removeParams } from '../utilities';
+import { tenderTypeService } from "../services/tendertypeservice";
 
 // The table list view should have filter for the number of seats. >= No. of seats is the filter :REMOVE-COMMENT 
 // We should also add `available` tables as filter :REMOVE-COMMENT
@@ -333,7 +334,20 @@ async function renderManageTable(container){
       btnPostOrder.classList.add(...classes);
       btnPostOrder.textContent = "Post order";
       // (0 - Tender Description) (1 - 1 - without arrow, 2 - with arrow) (2 - Tender Type Code)
-      const tenderTypes = [['Cash', 1, 1], ['Card', 2, 2], ['QR Payment', 2, 3]];
+      // const tenderTypes = [['Cash', 1, 1], ['Card', 2, 2], ['QR Payment', 2, 3]];
+      let tenderTypes = "";
+      await tenderTypeService.getTenderTypes()
+        .then(response => {
+          if(response.status === 200)
+            tenderTypes = response.data;
+          else{
+            console.error("Unhandled response status: ", response.status);
+            return;
+          }
+        })
+        .catch(error => {
+          console.error("There was a problem fetching tender type: ", error);
+        })
       btnPostOrder.addEventListener("click", () => {
         const bodyRef = document.getElementById("body");
 
@@ -351,10 +365,10 @@ async function renderManageTable(container){
           divTTCntr.classList.add(...classes);
 
           const spanTTDesc = document.createElement("span");
-          spanTTDesc.textContent = tenderType[0];
+          spanTTDesc.textContent = tenderType.tenderDescription;
           divTTCntr.appendChild(spanTTDesc);
 
-          if(tenderType[1] === 2){
+          if(tenderType.tenderFunction === 2 || tenderType.tenderFunction === "CARD"){
             divTTCntr.innerHTML += 
             `
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -520,10 +534,10 @@ async function renderManageTable(container){
       }
       
       const paymentData = {
-        tenderType: tenderType[2],
+        tenderType: tenderType.code,
         payment: payment,
         totalAmount: totalAmtToPay,
-        tenderDescription: tenderType[0],
+        tenderDescription: tenderType.tenderDescription,
         receiptNo: orderList[0].receiptNo,
         tableNo: orderList[0].tableId
       }
