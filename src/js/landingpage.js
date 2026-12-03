@@ -38,6 +38,7 @@ async function navigate(page){
   await storeInformationService.getCompanyInformation()
     .then(response => {
       if(response.status == 200){
+        localStorage.setItem("company-information", JSON.stringify(response.data));
         const spanCompanyNameRef = document.getElementById("company-name");
         spanCompanyNameRef.textContent = response.data.companyName;
       }else{
@@ -97,6 +98,18 @@ async function navigate(page){
       .catch((err) => {
         console.error("Failed to load module:", err);
       });
+    }else if(page === "manager-operation"){
+      import('./pos/manageroperation.js')
+        .then(({ renderManagerOperation }) => {
+          removeParams();
+          const reportGeneration = document.getElementById("manager-operation");
+          reportGeneration.classList.add("active");
+
+          renderManagerOperation(app);
+        })
+        .catch(err => {
+          console.error("Failed to load module: ", err);
+        })
     }
   }else if(roles.includes("OWNER")){
     // Navigation list rendering
@@ -268,9 +281,15 @@ function populateNavItem(){
         <path d="M6 17C4.5 17 4.5 16 3 16L4.17111 11.9011C4.57006 10.5048 4.76954 9.80661 5.30421 9.4033C5.83888 9 6.56499 9 8.01721 9H15.9828C17.435 9 18.1611 9 18.6958 9.4033C19.2305 9.80661 19.4299 10.5048 19.8289 11.9011L21 16C19.5 16 19.5 17 18 17C16.5 17 16.5 16 15 16C13.5 16 13.5 17 12 17C10.5 17 10.5 16 9 16C7.5 16 7.5 17 6 17Z" stroke="#3A6EA5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M8 9V8C8 5.79086 9.79086 4 12 4M16 9V8C16 5.79086 14.2091 4 12 4M12 4V3" stroke="#3A6EA5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M12 17V21M12 21H14M12 21H10" stroke="#3A6EA5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+      `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M7 17L7 13" stroke="#3A6EA5" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M12 17L12 7" stroke="#3A6EA5" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M17 17L17 11" stroke="#3A6EA5" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M2.5 12C2.5 7.52166 2.5 5.28249 3.89124 3.89124C5.28249 2.5 7.52166 2.5 12 2.5C16.4783 2.5 18.7175 2.5 20.1088 3.89124C21.5 5.28249 21.5 7.52166 21.5 12C21.5 16.4783 21.5 18.7175 20.1088 20.1088C18.7175 21.5 16.4783 21.5 12 21.5C7.52166 21.5 5.28249 21.5 3.89124 20.1088C2.5 18.7175 2.5 16.4783 2.5 12Z" stroke="#3A6EA5" stroke-width="1.5" stroke-linejoin="round"/>
       </svg>`
     ];
-    const navItems = ["Menu List", "Manage Table"];
+    const navItems = ["Menu List", "Manage Table", "Manager Operation"];
     navItems.forEach((item, index) => {
       const li = document.createElement("li");
       classes = ["flex", "gap-[.5rem]", "items-center", "p-[.5rem]", "text-xs", "cursor-pointer"];
